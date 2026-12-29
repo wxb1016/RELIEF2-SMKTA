@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relief SMK Tengku Abdullah 2027</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { margin: 0; padding: 20px; background: #f0f4f8; color: #1e293b; }
+  .header-school { display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+                   background: #fff; padding: 14px 18px; border-radius: 12px;
+                   box-shadow: 0 2px 8px rgba(0,0,0,.08); flex-wrap: wrap; }
+  .school-logo { width: 74px; height: 74px; object-fit: contain; border-radius: 50%;
+                 background: #fff; padding: 2px; box-shadow: 0 2px 6px rgba(0,0,0,.15);
+                 cursor: pointer; flex-shrink: 0; border: 2px solid #cbd5e1;
+                 transition: transform .15s, border-color .15s; }
+  .school-logo:hover { transform: scale(1.05); border-color: #2563eb; }
+  .school-logo.dragover { border-color: #16a34a; background: #dcfce7; }
+  .header-title h1 { margin: 0; color: #1e40af; font-size: 1.45rem; }
+  .header-title p { margin: 3px 0 0; font-size: .84rem; color: #475569; font-weight: 600; }
+  .logo-tip { font-size: .72rem; color: #94a3b8; margin-left: auto; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px;
+          box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button { padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer;
+           font-weight: 600; font-size: .88rem; transition: .2s; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+  .btn-warn { background: #f59e0b; color: #fff; }
+  .btn-warn:hover:not(:disabled) { background: #d97706; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #15803d; }
+  .btn-gray { background: #64748b; color: #fff; }
+  .btn-gray:hover:not(:disabled) { background: #475569; }
+  .btn-save { background: #0284c7; color: #fff; }
+  .btn-save:hover:not(:disabled) { background: #0369a1; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+  .btn-admin { background: #7c3aed; color: #fff; }
+  .btn-admin:hover:not(:disabled) { background: #6d28d9; }
+  .btn-admin.logged-in { background: #16a34a; }
+  .btn-share { background: #0891b2; color: #fff; }
+  .btn-share:hover:not(:disabled) { background: #0e7490; }
+
+  select.day-select, input[type="date"], input[type="text"], input[type="number"], input[type="password"] {
+    padding: 8px 12px; border: 2px solid #2563eb; border-radius: 8px;
+    font-weight: 600; font-size: .9rem; background: #eff6ff; color: #1e40af; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .85rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 5px; text-align: center; vertical-align: middle; }
+  th { background: #1e40af; color: #fff; position: sticky; top: 0; z-index: 2; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .absent { background: #fee2e2 !important; font-weight: 600; }
+  .frozen { background: #e2e8f0 !important; color: #64748b; font-style: italic; }
+  select { padding: 5px; border: 1px solid #94a3b8; border-radius: 6px; font-size: .82rem; width: 100%; }
+  .status { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: .88rem; }
+  .status.ok { background: #dcfce7; color: #166534; }
+  .status.err { background: #fee2e2; color: #991b1b; }
+  .status.info { background: #dbeafe; color: #1e40af; }
+  .hint { font-size: .8rem; color: #64748b; margin-top: 8px; line-height: 1.5; }
+  #tableWrap { overflow-x: auto; max-height: 52vh; overflow-y: auto; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px;
+           font-size: .75rem; background: #dbeafe; color: #1e40af; }
+  .tag { display:inline-block; padding:1px 6px; border-radius:4px; background:#e0e7ff; color:#3730a3; font-size:.73rem; font-weight:600; }
+  .tag.frozen-tag { background:#e2e8f0; color:#475569; }
+  #teacherChecklist label { display:flex; align-items:center; gap:5px; background:#f8fafc;
+    padding:5px 9px; border-radius:6px; border:1px solid #cbd5e1; font-size:.82rem; cursor:pointer;
+    transition: background .15s, color .15s, border-color .15s; }
+  #teacherChecklist label.absent-label {
+    background: #ef4444 !important;
+    color: #fff !important;
+    border-color: #b91c1c !important;
+    font-weight: 700;
+  }
+  #teacherChecklist label.absent-label .teacher-link {
+    color: #fff !important;
+    border-bottom-color: #fff !important;
+  }
+  #teacherChecklist label.absent-label .w-badge {
+    border-color: rgba(255,255,255,.6);
+    filter: brightness(1.1);
+  }
+  .counselor-box { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .counselor-box input { width:180px; }
+  .extra-group { margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1; }
+  .extra-group label { font-size:.8rem; font-weight:600; color:#334155; display:block; margin-bottom:4px; }
+  .reason-manual { margin-top:4px; padding:5px; border:1px solid #f59e0b; border-radius:6px;
+                   font-size:.8rem; width:100%; background:#fffbeb; color:#78350f; }
+
+  /* Kotak tarikh + kalendar Islam */
+  .date-display-wrap { display:flex; gap:6px; align-items:center; position:relative; }
+  .date-display {
+    padding: 6px 14px; border: 2px solid #2563eb; border-radius: 10px;
+    font-weight: 700; font-size: .9rem; background: #eff6ff; color: #1e40af;
+    cursor: pointer; min-width: 195px; text-align: center;
+    line-height: 1.25; display: flex; flex-direction: column; justify-content: center;
+  }
+  .date-display .hijri {
+    font-size: .74rem; font-weight: 600; color: #0369a1;
+    margin-top: 2px; letter-spacing: .2px;
+  }
+  .date-native-hidden {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+
+  tr.gap-row td {
+    background: #e2e8f0 !important;
+    height: 12px;
+    padding: 0;
+    border-top: 3px solid #94a3b8;
+    border-bottom: 3px solid #94a3b8;
+  }
+
+  details.folder-card {
+    background: #fff; border-radius: 12px; margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08); overflow: hidden;
+    border: 2px solid #bfdbfe;
+  }
+  details.folder-card > summary {
+    list-style: none; cursor: pointer; padding: 14px 18px;
+    background: linear-gradient(90deg, #eff6ff, #dbeafe);
+    font-weight: 700; font-size: 1rem; color: #1e3a8a;
+    display: flex; align-items: center; justify-content: space-between;
+    user-select: none;
+  }
+  details.folder-card > summary::-webkit-details-marker { display: none; }
+  details.folder-card > summary .folder-icon { margin-right: 8px; }
+  details.folder-card > summary .arrow { font-size: .9rem; transition: transform .2s; color: #2563eb; }
+  details.folder-card[open] > summary .arrow { transform: rotate(180deg); }
+  .folder-body { padding: 16px 18px; border-top: 1px solid #bfdbfe; }
+  .rule-list { font-size:.82rem; color:#334155; line-height:1.7; margin:0 0 10px; padding-left:18px; }
+  .folder-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .w-badge { display:inline-block; padding:1px 6px; border-radius:10px; font-size:.72rem; font-weight:700; margin-left:3px; border:1px solid rgba(0,0,0,.08); }
+  .w-0 { background:#e2e8f0; color:#475569; }
+  .w-1 { background:#dbeafe; color:#1e40af; }
+  .w-2 { background:#dcfce7; color:#166534; }
+  .w-3 { background:#fef9c3; color:#854d0e; }
+  .w-4 { background:#ffedd5; color:#9a3412; }
+  .w-5 { background:#ede9fe; color:#5b21b6; }
+  .w-6 { background:#fce7f3; color:#9d174d; }
+  .w-7 { background:#cffafe; color:#155e75; }
+  .w-8plus { background:#fee2e2; color:#991b1b; border-color:#fca5a5; font-weight:800; }
+
+  .teacher-link {
+    cursor: pointer;
+    border-bottom: 1px dashed #2563eb;
+    color: #1e40af;
+    font-weight: 600;
+    transition: background .15s, color .15s;
+    padding: 1px 3px;
+    border-radius: 4px;
+  }
+  .teacher-link:hover { background: #dbeafe; color: #1d4ed8; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 14px; max-width: 900px; width: 100%;
+    max-height: 88vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    animation: popIn .18s ease-out;
+  }
+  @keyframes popIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 18px; background: linear-gradient(90deg,#eff6ff,#dbeafe);
+    border-bottom: 2px solid #bfdbfe; position: sticky; top: 0; z-index: 2;
+  }
+  .modal-head h3 { margin: 0; color: #1e3a8a; font-size: 1.05rem; }
+  .modal-close {
+    background: #ef4444; color: #fff; border-radius: 8px; padding: 6px 12px;
+    font-size: .85rem; font-weight: 700; cursor: pointer; border: none;
+  }
+  .modal-close:hover { background: #dc2626; }
+  .modal-body { padding: 16px 18px; }
+  .modal-meta { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; font-size:.85rem; color:#334155; }
+  .orig-table th { background:#1e40af; color:#fff; font-size:.78rem; padding:6px 4px; }
+  .orig-table td { font-size:.8rem; padding:6px 4px; }
+  .orig-table td.empty-slot { background:#f1f5f9; color:#94a3b8; font-style:italic; }
+  .orig-table td.busy-slot { background:#dbeafe; color:#1e3a8a; font-weight:700; }
+  .orig-table td.absent-slot { background:#fee2e2; color:#991b1b; font-weight:700; }
+  .orig-table td.relief-slot { background:#fef3c7; color:#92400e; font-weight:700; border:2px solid #f59e0b; }
+  .relief-info { display:block; font-size:.68rem; font-weight:600; color:#b45309; margin-top:2px; }
+
+  .admin-lock-info {
+    font-size:.78rem; color:#7c3aed; font-weight:600;
+    background:#f5f3ff; padding:4px 10px; border-radius:8px;
+    border:1px solid #ddd6fe;
+  }
+  .share-box {
+    background:#f0f9ff; border:2px solid #bae6fd; border-radius:10px;
+    padding:12px; margin-top:10px; font-family:monospace; font-size:.8rem;
+    white-space:pre-wrap; color:#0c4a6e; max-height:220px; overflow:auto;
+  }
+
+  /* ===== GAYA CETAKAN PDF PENUH (TANPA LAJUR EDIT) ===== */
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff !important; padding: 0 !important; }
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; padding: 10px 14px; }
+    #printArea h2 {
+      font-size: 1.05rem; margin: 0 0 8px; color: #1e3a8a;
+      border-bottom: 2px solid #1e40af; padding-bottom: 6px;
+    }
+    #printArea .print-meta {
+      font-size: .78rem; color: #334155; margin-bottom: 10px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+    #printArea table {
+      width: 100%; border-collapse: collapse; font-size: .78rem; margin-top: 0;
+    }
+    #printArea th {
+      background: #1e40af !important; color: #fff !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      padding: 6px 4px; border: 1px solid #94a3b8;
+      font-size: .78rem; position: static;
+    }
+    #printArea td {
+      border: 1px solid #94a3b8; padding: 5px 4px;
+      text-align: center; vertical-align: middle;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    #printArea tr.gap-row td {
+      background: #e2e8f0 !important; height: 8px; padding: 0;
+      border-top: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8;
+    }
+    #printArea .tag {
+      background: #e0e7ff !important; color: #3730a3 !important;
+      padding: 1px 5px; border-radius: 4px; font-size: .7rem; font-weight: 700;
+    }
+    #printArea tr { page-break-inside: avoid; }
+    #printArea thead { display: table-header-group; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-school">
+  <input type="file" id="logoInput" accept="image/*" style="display:none;" />
+  <img src="data:image/svg+xml;utf8,
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>
+      <circle cx='100' cy='100' r='96' fill='%231e3a8a' stroke='%23facc15' stroke-width='6'/>
+      <circle cx='100' cy='100' r='80' fill='%23eff6ff' stroke='%232563eb' stroke-width='3'/>
+      <path d='M60 55 L100 42 L140 55 L140 108 Q100 150 60 108 Z' fill='%231e40af' stroke='%23facc15' stroke-width='3'/>
+      <text x='100' y='112' font-size='54' font-weight='900' fill='%23ffffff' text-anchor='middle' font-family='Arial' letter-spacing='2'>TA</text>
+      <text x='100' y='30' font-size='12' font-weight='bold' fill='%23facc15' text-anchor='middle' font-family='Arial'>SMK TENGKU ABDULLAH</text>
+      <text x='100' y='184' font-size='11' font-weight='bold' fill='%231e40af' text-anchor='middle' font-family='Arial'>PEKAN PAHANG</text>
+    </svg>"
+    alt="Logo TA - SMK Tengku Abdullah" class="school-logo" id="schoolLogo"
+    title="Klik atau drag & drop gambar untuk tukar logo (double-klik = reset TA)" />
+  <div class="header-title" style="flex:1;">
+    <h1>📚 Relief SMK Tengku Abdullah 2027</h1>
+    <p>SMK Tengku Abdullah, Pekan Pahang • Usaha Jaya</p>
+  </div>
+  <span class="logo-tip">💡 Klik logo untuk tukar gambar</span>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none;" />
+    <button class="btn-primary" id="btnUpload" disabled>📤 Upload Fail</button>
+    <button class="btn-danger" id="btnDeleteFile" disabled>🗑️ Delete Fail</button>
+    <button class="btn-admin" id="btnAdmin">🔓 Log Masuk Admin</button>
+    <span class="admin-lock-info" id="adminInfo">Mod: Paparan Sahaja</span>
+
+    <label style="font-weight:600;font-size:.9rem;">Tarikh:</label>
+    <div class="date-display-wrap">
+      <div class="date-display" id="dateDisplay">
+        <span id="dateMasihi">4 Januari 2027</span>
+        <span class="hijri" id="dateHijri">25 Rejab 1448H</span>
+      </div>
+      <input type="date" id="dateInput" class="date-native-hidden" value="2027-01-04" />
+    </div>
+    <label style="font-weight:600;font-size:.9rem;">Hari Semasa:</label>
+    <select id="daySelect" class="day-select">
+      <option value="Isnin">Isnin</option>
+      <option value="Selasa">Selasa</option>
+      <option value="Rabu">Rabu</option>
+      <option value="Khamis">Khamis</option>
+      <option value="Jumaat">Jumaat</option>
+    </select>
+    <button class="btn-primary" id="btnProses">⚙️ Proses Jadual</button>
+    <button class="btn-warn" id="btnRefresh">🔄 Refresh Auto</button>
+    <button class="btn-success" id="btnExport">💾 Export Relief (PDF)</button>
+    <button class="btn-share" id="btnShare">📤 Forward / Kongsi</button>
+  </div>
+  <div id="status" class="status ok" style="display:none;"></div>
+  <div id="shareArea" style="display:none;"></div>
+</div>
+
+<details class="folder-card" open>
+  <summary>
+    <span><span class="folder-icon">📁</span> Peraturan Relief &amp; Guru Tambahan (Had / Kaunselor / MySTEP / Baharu / Lain-lain / Sebab)</span>
+    <span class="arrow">▼</span>
+  </summary>
+  <div class="folder-body">
+    <ul class="rule-list">
+      <li><b>Had maksimum relief:</b> <span id="ruleCap">2</span> waktu relief sehari.</li>
+      <li><b>Keutamaan relief:</b> Guru dengan <b>jumlah waktu paling sedikit pada hari relief</b> diberi keutamaan.</li>
+      <li><b>Guru kaunselor:</b> 2 orang – tiada jadual tetapi boleh diberi relief (diutamakan selepas kiraan waktu harian).</li>
+      <li><b>Guru MySTEP / Baharu / Lain-lain:</b> 4 ruang – tiada jadual, boleh diberi relief (diutamakan).</li>
+      <li><b>Hari:</b> Hanya <b>Isnin – Jumaat</b> dipaparkan.</li>
+      <li><b>Susunan Jadual:</b> Setiap guru tidak hadir dikelompokkan &amp; dipisahkan dengan <b>gap</b>.</li>
+      <li><b>Sebab Tidak Hadir:</b> di hujung sekali, 1 lajur digabung (rowspan) bagi guru sama.</li>
+      <li><b>Jadual Asal Guru:</b> Klik mana-mana nama guru untuk paparan jadual asal + simbol relief.</li>
+      <li><b>Kawalan Admin:</b> Upload/Delete fail memerlukan log masuk admin.</li>
+    </ul>
+
+    <div class="counselor-box">
+      <label style="font-weight:600;font-size:.85rem;">Had relief/hari:</label>
+      <input type="number" id="capInput" value="2" min="1" max="20" style="width:80px;" />
+    </div>
+
+    <div class="counselor-box">
+      <label style="font-weight:600;font-size:.85rem;">Guru Kaunselor:</label>
+      <input type="text" id="counselor1" placeholder="Nama Kaunselor 1" />
+      <input type="text" id="counselor2" placeholder="Nama Kaunselor 2" />
+    </div>
+
+    <div class="extra-group">
+      <label>➕ Guru Tambahan untuk Relief (MySTEP / Baharu / Lain-lain)</label>
+      <div class="counselor-box">
+        <input type="text" id="extra1" placeholder="Guru MySTEP" />
+        <input type="text" id="extra2" placeholder="Guru Baharu" />
+        <input type="text" id="extra3" placeholder="Lain-lain 1" />
+        <input type="text" id="extra4" placeholder="Lain-lain 2" />
+      </div>
+    </div>
+
+    <div class="extra-group">
+      <label>📝 Pilihan Sebab Tidak Hadir (pisah dengan koma)</label>
+      <div class="counselor-box">
+        <input type="text" id="reasonOptionsInput" style="width:100%;max-width:520px;"
+               value="Cuti, MC, Kursus, Tugas Luar, Urusan Keluarga, Lain-lain" />
+      </div>
+    </div>
+
+    <div class="hint">Guru tambahan tidak mempunyai jadual kelas tetapi boleh diberi relief. Mereka diutamakan sebagai calon.</div>
+
+    <div class="folder-actions">
+      <button class="btn-save" id="btnSimpanTetapan">💾 Simpan Tetapan &amp; Kira Semula</button>
+      <button class="btn-gray" id="btnResetTetapan" style="padding:8px 12px;font-size:.82rem;">↺ Reset</button>
+    </div>
+  </div>
+</details>
+
+<div class="card" id="absentPanel" style="display:none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <h3 style="margin:0;">👤 Tanda Guru Tidak Hadir <span id="absentCount" class="badge">0</span></h3>
+    <button class="btn-gray" id="btnClearAbsent" style="padding:6px 12px;font-size:.82rem;">Kosongkan</button>
+  </div>
+  <div id="teacherChecklist" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <h3 style="margin:0;">Senarai Cadangan Guru Relief (<span id="currentDayLabel">-</span>)</h3>
+    <span class="badge" id="countBadge">0 rekod</span>
+  </div>
+  <div id="tableWrap">
+    <table id="reliefTable">
+      <thead>
+        <tr>
+          <th>No</th><th>Hari</th><th>Waktu</th><th>Kelas/Subjek</th>
+          <th>Kod</th><th>Guru Tak Hadir</th><th>Guru Relief</th><th>Tindakan</th>
+          <th>Sebab Tidak Hadir</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== KAWASAN CETAKAN PDF PENUH (TANPA EDIT) ===== -->
+<div id="printArea"></div>
+
+<div class="modal-backdrop" id="teacherModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">Jadual Asal Guru</h3>
+      <button class="modal-close" onclick="closeTeacherModal()">✖ Tutup</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ===== KONFIGURASI ADMIN ===== */
+const ADMIN_PASSWORD = 'kashfi';
+const STORAGE_KEY_DATA = 'smk_relief_data_2027';
+const STORAGE_KEY_SETTINGS = 'smk_relief_settings_2027';
+const STORAGE_KEY_LOGO = 'smk_relief_logo_2027';
+
+let isAdmin = false;
+
+let allTeachers = [];
+let baseTeachers = [];
+let dayPeriods = {};
+let absentSet = new Set();
+let reliefRows = [];
+
+let MAX_RELIEF = 2;
+let counselors = [];
+let extras = [];
+let reasonOptions = ['Cuti', 'MC', 'Kursus', 'Tugas Luar', 'Urusan Keluarga', 'Lain-lain'];
+let absentReasons = Object.create(null);
+let absentReasonManual = Object.create(null);
+
+const DAY_NAMES_MS = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const MONTH_NAMES_MS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const DEFAULT_LOGO = $('schoolLogo').src;
+
+/* ===== ADMIN ===== */
+function updateAdminUI() {
+  const btnAdmin = $('btnAdmin');
+  const btnUpload = $('btnUpload');
+  const btnDelete = $('btnDeleteFile');
+  const info = $('adminInfo');
+
+  if (isAdmin) {
+    btnAdmin.textContent = '🔒 Log Keluar Admin';
+    btnAdmin.classList.add('logged-in');
+    btnUpload.disabled = false;
+    btnDelete.disabled = false;
+    info.textContent = 'Mod: Admin (Upload/Delete dibenarkan)';
+    info.style.color = '#166534';
+    info.style.background = '#dcfce7';
+    info.style.borderColor = '#86efac';
+  } else {
+    btnAdmin.textContent = '🔓 Log Masuk Admin';
+    btnAdmin.classList.remove('logged-in');
+    btnUpload.disabled = true;
+    btnDelete.disabled = true;
+    info.textContent = 'Mod: Paparan Sahaja';
+    info.style.color = '#7c3aed';
+    info.style.background = '#f5f3ff';
+    info.style.borderColor = '#ddd6fe';
+  }
+}
+
+$('btnAdmin').addEventListener('click', () => {
+  if (isAdmin) {
+    isAdmin = false;
+    updateAdminUI();
+    showStatus('🔒 Admin telah log keluar. Upload/Delete dikunci.', true, 'info');
+    return;
+  }
+  const pw = prompt('Masukkan password admin:');
+  if (pw === null) return;
+  if (pw === ADMIN_PASSWORD) {
+    isAdmin = true;
+    updateAdminUI();
+    showStatus('✅ Log masuk admin berjaya. Anda boleh upload/delete fail jadual.', true, 'ok');
+  } else {
+    showStatus('❌ Password salah. Akses ditolak.', false);
+  }
+});
+
+/* ===== LOGO ===== */
+function handleLogoFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    showStatus('❌ Sila pilih fail gambar (PNG/JPG/SVG).', false);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = evt => {
+    const dataUrl = evt.target.result;
+    $('schoolLogo').src = dataUrl;
+    try { localStorage.setItem(STORAGE_KEY_LOGO, dataUrl); } catch (err) {}
+    showStatus('✅ Logo sekolah berjaya ditukar.', true, 'info');
+  };
+  reader.readAsDataURL(file);
+}
+
+$('schoolLogo').addEventListener('click', () => {
+  if (!isAdmin) { showStatus('🔒 Hanya admin boleh tukar logo.', false); return; }
+  $('logoInput').click();
+});
+$('logoInput').addEventListener('change', e => {
+  handleLogoFile(e.target.files[0]);
+  e.target.value = '';
+});
+$('schoolLogo').addEventListener('dragover', e => {
+  if (!isAdmin) return;
+  e.preventDefault(); $('schoolLogo').classList.add('dragover');
+});
+$('schoolLogo').addEventListener('dragleave', () => $('schoolLogo').classList.remove('dragover'));
+$('schoolLogo').addEventListener('drop', e => {
+  e.preventDefault(); $('schoolLogo').classList.remove('dragover');
+  if (!isAdmin) { showStatus('🔒 Hanya admin boleh tukar logo.', false); return; }
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleLogoFile(e.dataTransfer.files[0]);
+});
+$('schoolLogo').addEventListener('dblclick', e => {
+  e.stopPropagation();
+  if (!isAdmin) { showStatus('🔒 Hanya admin boleh reset logo.', false); return; }
+  $('schoolLogo').src = DEFAULT_LOGO;
+  try { localStorage.removeItem(STORAGE_KEY_LOGO); } catch (err) {}
+  showStatus('↺ Logo ditetapkan semula kepada TA.', true, 'info');
+});
+(function loadSavedLogo() {
+  try { const s = localStorage.getItem(STORAGE_KEY_LOGO); if (s) $('schoolLogo').src = s; } catch (err) {}
+})();
+
+/* ===== UTIL ===== */
+function showStatus(msg, ok=true, type=null) {
+  const el = $('status');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'status ' + (type || (ok ? 'ok' : 'err'));
+  el.style.display = 'block';
+}
+
+function cleanStr(s) {
+  return String(s || '')
+    .replace(/_x000D_/gi, ' ')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isTimeCell(val) {
+  const s = cleanStr(val).toUpperCase();
+  if (!s) return false;
+  if (/\b\d{1,2}[:.]\d{2}\b/.test(s)) return true;
+  if (/\b(AM|PM)\b/.test(s)) return true;
+  if (/^\d{3,4}$/.test(s)) return true;
+  if (/^(W|P)\s*\d+$/.test(s)) return true;
+  return false;
+}
+
+function extractSubject(str) {
+  const s = cleanStr(str).toUpperCase();
+  if (!s || s === 'X' || s.includes('TIDAK HADIR') || s.includes('REHAT') || s === '-') return '';
+  const m = s.match(/^([A-Z]+(?:\s?KOMP)?)/);
+  return m ? m[1].trim() : s;
+}
+
+/* ===== KIRA WAKTU HARIAN ===== */
+const _dailyCache = new WeakMap();
+function countDailyPeriods(teacher, hariSemasa) {
+  if (teacher.counselor || teacher.extra) return 0;
+  const key = hariSemasa || $('daySelect').value;
+  let map = _dailyCache.get(teacher);
+  if (!map) { map = {}; _dailyCache.set(teacher, map); }
+  if (map[key] !== undefined) return map[key];
+
+  let count = 0;
+  const periods = dayPeriods[key] || [];
+  for (const p of periods) {
+    const val = teacher.periods[`${key}-${p.num}`];
+    const s = cleanStr(val).toUpperCase();
+    if (!s || s === 'X' || s.includes('TIDAK HADIR') || s.includes('REHAT')) continue;
+    if (extractSubject(val)) count++;
+  }
+  map[key] = count;
+  return count;
+}
+
+/* ===== BADGE WARNA ===== */
+function wBadgeHtml(w) {
+  const cls = w === 0 ? 'w-0'
+            : w === 1 ? 'w-1'
+            : w === 2 ? 'w-2'
+            : w === 3 ? 'w-3'
+            : w === 4 ? 'w-4'
+            : w === 5 ? 'w-5'
+            : w === 6 ? 'w-6'
+            : w === 7 ? 'w-7'
+            : 'w-8plus';
+  return `<span class="w-badge ${cls}">${w}w</span>`;
+}
+
+/* ===== TARIKH MASEHI & HIJRI ===== */
+function parseDateInput() {
+  const v = $('dateInput').value;
+  if (!v) return null;
+  const parts = v.split('-');
+  if (parts.length !== 3) return null;
+  const d = new Date(parseInt(parts[0],10), parseInt(parts[1],10) - 1, parseInt(parts[2],10));
+  if (isNaN(d)) return null;
+  return d;
+}
+
+function formatTarikhPenuh(d) {
+  if (!d) return '-';
+  const hari = DAY_NAMES_MS[d.getDay()];
+  const tgl = d.getDate();
+  const bln = MONTH_NAMES_MS[d.getMonth()];
+  const thn = d.getFullYear();
+  return `${hari}, ${tgl} ${bln} ${thn}`;
+}
+
+function formatTarikhKotak(d) {
+  if (!d) return '-';
+  return `${d.getDate()} ${MONTH_NAMES_MS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/* Kalendar Islam (Hijri) */
+function formatTarikhHijri(d) {
+  if (!d) return '';
+  try {
+    const opts = { day: 'numeric', month: 'long', year: 'numeric' };
+    let parts;
+    try {
+      parts = new Intl.DateTimeFormat('ms-MY-u-ca-islamic-umalqura', opts).formatToParts(d);
+    } catch (e1) {
+      parts = new Intl.DateTimeFormat('en-u-ca-islamic', opts).formatToParts(d);
+    }
+    const day = parts.find(p => p.type === 'day')?.value || '';
+    const month = parts.find(p => p.type === 'month')?.value || '';
+    const yearRaw = parts.find(p => p.type === 'year')?.value || '';
+    const year = yearRaw.replace(/\s*AH/i, '').trim();
+    return `${day} ${month} ${year}H`;
+  } catch (err) {
+    return '';
+  }
+}
+
+function refreshDateDisplay() {
+  const d = parseDateInput();
+  $('dateMasihi').textContent = formatTarikhKotak(d);
+  $('dateHijri').textContent = formatTarikhHijri(d);
+
+  const hariSemasa = $('daySelect').value;
+  const hijriTxt = formatTarikhHijri(d);
+  if (d) {
+    $('currentDayLabel').textContent = hijriTxt
+      ? `${formatTarikhPenuh(d)} • ${hijriTxt}`
+      : formatTarikhPenuh(d);
+  } else {
+    $('currentDayLabel').textContent = hariSemasa;
+  }
+}
+
+function initDate() {
+  const today = new Date();
+  let def = today.getFullYear() === 2027 ? today : new Date(2027, 0, 4);
+  const iso = `${def.getFullYear()}-${String(def.getMonth()+1).padStart(2,'0')}-${String(def.getDate()).padStart(2,'0')}`;
+  $('dateInput').value = iso;
+  syncDayFromDate(def);
+  refreshDateDisplay();
+}
+
+function syncDayFromDate(date) {
+  const dayName = DAY_NAMES_MS[date.getDay()];
+  const opt = Array.from($('daySelect').options).find(o => o.value === dayName);
+  if (opt) $('daySelect').value = dayName;
+  else {
+    const next = new Date(date);
+    while ([0,6].includes(next.getDay())) next.setDate(next.getDate() + 1);
+    $('daySelect').value = DAY_NAMES_MS[next.getDay()];
+  }
+}
+
+$('dateInput').addEventListener('change', e => {
+  const d = parseDateInput();
+  if (!d) return;
+  syncDayFromDate(d);
+  refreshDateDisplay();
+  if (allTeachers.length) scheduleAuto();
+});
+
+/* ===== SIMPAN / MUAT DATA JADUAL ===== */
+function saveDataToStorage() {
+  try {
+    const payload = {
+      baseTeachers,
+      dayPeriods,
+      absentReasons,
+      absentReasonManual,
+      savedAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(payload));
+  } catch (err) {
+    showStatus('⚠️ Gagal simpan data ke storan pelayar: ' + err.message, false);
+  }
+}
+
+function loadDataFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_DATA);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.baseTeachers) || !data.baseTeachers.length) return false;
+
+    baseTeachers = data.baseTeachers;
+    dayPeriods = data.dayPeriods || {};
+    absentReasons = data.absentReasons || Object.create(null);
+    absentReasonManual = data.absentReasonManual || Object.create(null);
+    absentSet = new Set();
+
+    baseTeachers.forEach(t => {
+      const hasMark = Object.values(t.periods).some(v => {
+        const up = cleanStr(v).toUpperCase();
+        return up === 'X' || up.includes('TIDAK HADIR') || up === 'MC' || up === 'CUTI';
+      });
+      if (hasMark) absentSet.add(t.nama);
+    });
+
+    rebuildTeachers();
+    buildChecklist();
+    autoSusun();
+
+    showStatus(`✅ Data jadual dimuatkan dari storan (${baseTeachers.length} guru).`, true, 'info');
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function saveSettingsToStorage() {
+  try {
+    const payload = {
+      MAX_RELIEF,
+      counselors,
+      extras,
+      reasonOptions,
+      capInput: $('capInput').value,
+      counselor1: $('counselor1').value,
+      counselor2: $('counselor2').value,
+      extra1: $('extra1').value,
+      extra2: $('extra2').value,
+      extra3: $('extra3').value,
+      extra4: $('extra4').value,
+      reasonOptionsInput: $('reasonOptionsInput').value
+    };
+    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(payload));
+  } catch (err) {}
+}
+
+function loadSettingsFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s.capInput) $('capInput').value = s.capInput;
+    if (s.counselor1) $('counselor1').value = s.counselor1;
+    if (s.counselor2) $('counselor2').value = s.counselor2;
+    if (s.extra1) $('extra1').value = s.extra1;
+    if (s.extra2) $('extra2').value = s.extra2;
+    if (s.extra3) $('extra3').value = s.extra3;
+    if (s.extra4) $('extra4').value = s.extra4;
+    if (s.reasonOptionsInput) $('reasonOptionsInput').value = s.reasonOptionsInput;
+    if (s.MAX_RELIEF) MAX_RELIEF = s.MAX_RELIEF;
+    if (Array.isArray(s.counselors)) counselors = s.counselors;
+    if (Array.isArray(s.extras)) extras = s.extras;
+    if (Array.isArray(s.reasonOptions) && s.reasonOptions.length) reasonOptions = s.reasonOptions;
+    $('ruleCap').textContent = MAX_RELIEF;
+  } catch (err) {}
+}
+
+/* ===== TETAPAN ===== */
+function applySettings(fromButton=false) {
+  const vCap = parseInt($('capInput').value, 10);
+  if (vCap >= 1 && vCap <= 20) { MAX_RELIEF = vCap; $('ruleCap').textContent = vCap; }
+  readSpecialTeachers();
+  const ro = $('reasonOptionsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (ro.length) {
+    if (!ro.some(x => x.toLowerCase() === 'lain-lain')) ro.push('Lain-lain');
+    reasonOptions = ro;
+  }
+  saveSettingsToStorage();
+  if (baseTeachers.length) {
+    rebuildTeachers();
+    buildChecklist();
+    scheduleAuto();
+  }
+  if (fromButton) {
+    showStatus(`✅ Tetapan disimpan (Had relief ${MAX_RELIEF}w, Kaunselor: ${counselors.length}, Tambahan: ${extras.length}, Sebab: ${reasonOptions.length}).`, true, 'info');
+  }
+}
+
+$('capInput').addEventListener('change', () => applySettings());
+$('reasonOptionsInput').addEventListener('change', () => applySettings());
+$('btnSimpanTetapan').addEventListener('click', () => applySettings(true));
+$('btnResetTetapan').addEventListener('click', () => {
+  $('capInput').value = 2;
+  $('counselor1').value = '';
+  $('counselor2').value = '';
+  $('extra1').value = '';
+  $('extra2').value = '';
+  $('extra3').value = '';
+  $('extra4').value = '';
+  $('reasonOptionsInput').value = 'Cuti, MC, Kursus, Tugas Luar, Urusan Keluarga, Lain-lain';
+  applySettings(true);
+});
+
+function readSpecialTeachers() {
+  counselors = [$('counselor1').value, $('counselor2').value].map(s => cleanStr(s)).filter(Boolean);
+  extras = [$('extra1').value, $('extra2').value, $('extra3').value, $('extra4').value].map(s => cleanStr(s)).filter(Boolean);
+}
+
+function rebuildTeachers() {
+  readSpecialTeachers();
+  const map = new Map();
+  baseTeachers.forEach(t => map.set(t.nama, { ...t, periods: { ...t.periods } }));
+  counselors.forEach(nama => {
+    if (map.has(nama)) map.get(nama).counselor = true;
+    else map.set(nama, { nama, periods: {}, counselor: true });
+  });
+  extras.forEach(nama => {
+    if (map.has(nama)) map.get(nama).extra = true;
+    else map.set(nama, { nama, periods: {}, extra: true });
+  });
+  allTeachers = Array.from(map.values()).sort((a,b) => a.nama.localeCompare(b.nama));
+}
+
+['counselor1','counselor2','extra1','extra2','extra3','extra4'].forEach(id => {
+  $(id).addEventListener('change', () => {
+    if (baseTeachers.length) { rebuildTeachers(); buildChecklist(); scheduleAuto(); }
+  });
+});
+
+/* ===== UPLOAD (ADMIN SAHAJA) ===== */
+$('btnUpload').addEventListener('click', () => {
+  if (!isAdmin) { showStatus('🔒 Hanya admin boleh upload fail.', false); return; }
+  $('fileInput').click();
+});
+
+$('fileInput').addEventListener('change', e => {
+  if (!isAdmin) {
+    e.target.value = '';
+    showStatus('🔒 Hanya admin boleh upload fail.', false);
+    return;
+  }
+  const file = e.target.files[0];
+  if (!file) return;
+  showStatus('⏳ Membaca fail Excel...', true, 'info');
+
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      const wb = XLSX.read(evt.target.result, { type: 'array', dense: true });
+      dayPeriods = {};
+      absentSet = new Set();
+      absentReasons = Object.create(null);
+      absentReasonManual = Object.create(null);
+      const teacherMap = new Map();
+      const detectedDays = [];
+
+      wb.SheetNames.forEach((sheetName, sIdx) => {
+        const sheetLow = sheetName.toLowerCase();
+        let matchedDay = DAY_NAMES_MS.find(d => sheetLow.includes(d.toLowerCase()));
+
+        const ws = wb.Sheets[sheetName];
+        const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        if (!raw || raw.length < 3) return;
+
+        let timeRowIdx = -1;
+        let timeCellsCount = 0;
+        const scanMax = Math.min(raw.length, 30);
+        for (let i = 0; i < scanMax; i++) {
+          const row = raw[i] || [];
+          let cnt = 0;
+          for (let c = 0; c < row.length; c++) if (isTimeCell(row[c])) cnt++;
+          if (cnt >= 2 && cnt > timeCellsCount) {
+            timeCellsCount = cnt;
+            timeRowIdx = i;
+          }
+        }
+        if (timeRowIdx === -1) return;
+
+        if (!matchedDay) {
+          for (let i = 0; i <= timeRowIdx; i++) {
+            const txt = (raw[i] || []).map(x => cleanStr(x)).join(' ');
+            const m = txt.match(/HARI\s*[:：]?\s*([A-Za-z]+)/i);
+            if (m) {
+              const found = DAY_NAMES_MS.find(d => d.toLowerCase() === m[1].toLowerCase());
+              if (found) { matchedDay = found; break; }
+            }
+          }
+        }
+        if (!matchedDay) matchedDay = DAY_NAMES_MS[1 + (sIdx % 5)];
+
+        const timeRow = raw[timeRowIdx];
+        const periods = [];
+        for (let c = 0; c < timeRow.length; c++) {
+          if (isTimeCell(timeRow[c])) {
+            periods.push({ col: c, num: periods.length + 1, time: cleanStr(timeRow[c]) });
+          }
+        }
+        if (!periods.length) return;
+
+        const hari = matchedDay;
+        if (['Sabtu','Ahad'].includes(hari)) return;
+        dayPeriods[hari] = periods;
+        if (!detectedDays.includes(hari)) detectedDays.push(hari);
+
+        for (let r = timeRowIdx + 1; r < raw.length; r++) {
+          const row = raw[r];
+          if (!row || row.length < 2) continue;
+
+          let nama = '';
+          for (let c = 0; c <= Math.min(3, row.length - 1); c++) {
+            const cand = cleanStr(row[c]);
+            if (!cand) continue;
+            const up = cand.toUpperCase();
+            if (up === 'NAMA' || up.includes('NAMA GURU') || up.includes('MASA') || up.includes('WAKTU')) continue;
+            if (isTimeCell(cand)) continue;
+            if (/^\d+$/.test(cand)) continue;
+            if (/[A-Za-z]{3,}/.test(cand) && cand.length >= 3) {
+              nama = cand;
+              break;
+            }
+          }
+          if (!nama) continue;
+          if (nama.toUpperCase() === 'REHAT' || nama.toUpperCase().includes('NAMA GURU')) continue;
+
+          let rec = teacherMap.get(nama);
+          if (!rec) { rec = {}; teacherMap.set(nama, rec); }
+
+          for (let i = 0; i < periods.length; i++) {
+            const p = periods[i];
+            const cellVal = cleanStr(row[p.col] !== undefined ? row[p.col] : '');
+            rec[`${hari}-${p.num}`] = cellVal;
+            const up = cellVal.toUpperCase();
+            if (up === 'X' || up.includes('TIDAK HADIR') || up === 'MC' || up === 'CUTI') {
+              absentSet.add(nama);
+              if (!absentReasons[nama]) absentReasons[nama] = up === 'MC' ? 'MC' : 'Cuti';
+            }
+          }
+        }
+      });
+
+      baseTeachers = Array.from(teacherMap.entries())
+        .sort((a,b) => a[0].localeCompare(b[0]))
+        .map(([nama, periods]) => ({ nama, periods }));
+
+      if (!baseTeachers.length) {
+        showStatus('❌ Tiada nama guru dijumpai. Pastikan fail mempunyai baris waktu (cth 7:40 / 7.40) dan nama guru.', false);
+        return;
+      }
+
+      applySettings();
+      saveDataToStorage();
+      const dayNames = detectedDays.join(', ');
+      showStatus(`✅ Berjaya baca & simpan ${baseTeachers.length} guru • Hari: ${dayNames} • Data kekal sehingga dipadam admin.`, true);
+      buildChecklist();
+      autoSusun();
+
+      const curDay = $('daySelect').value;
+      if (!dayPeriods[curDay]) {
+        showStatus(`⚠️ Fail dibaca (${baseTeachers.length} guru) tetapi tiada jadual untuk hari ${curDay}. Hari tersedia: ${dayNames}. Sila tukar Hari Semasa.`, false);
+      }
+
+    } catch (err) {
+      showStatus('❌ Gagal baca fail: ' + err.message, false);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value = '';
+});
+
+/* ===== DELETE FAIL (ADMIN + PASSWORD) ===== */
+$('btnDeleteFile').addEventListener('click', () => {
+  if (!isAdmin) { showStatus('🔒 Hanya admin boleh padam fail.', false); return; }
+  const pw = prompt('Masukkan password admin untuk padam fail jadual:');
+  if (pw === null) return;
+  if (pw !== ADMIN_PASSWORD) {
+    showStatus('❌ Password salah. Fail tidak dipadam.', false);
+    return;
+  }
+  if (!confirm('Adakah anda pasti mahu memadam fail jadual yang disimpan? Tindakan ini tidak boleh dibatalkan.')) return;
+
+  baseTeachers = [];
+  allTeachers = [];
+  dayPeriods = {};
+  absentSet.clear();
+  absentReasons = Object.create(null);
+  absentReasonManual = Object.create(null);
+  reliefRows = [];
+
+  try {
+    localStorage.removeItem(STORAGE_KEY_DATA);
+  } catch (err) {}
+
+  buildChecklist();
+  renderTable();
+  $('absentPanel').style.display = 'none';
+  $('countBadge').textContent = '0 rekod';
+  showStatus('🗑️ Fail jadual telah dipadam dari storan. Sila upload fail baharu (admin).', true, 'info');
+});
+
+/* ===== CHECKLIST ===== */
+function teacherIcon(t) {
+  if (t.counselor) return ' 🧑‍🏫';
+  if (t.extra) return ' ➕';
+  return '';
+}
+
+function teacherLinkHtml(nama, extraClass='') {
+  const safe = String(nama).replace(/'/g, "\\'");
+  return `<span class="teacher-link ${extraClass}" title="Klik untuk lihat jadual asal" onclick="event.stopPropagation(); openTeacherModal('${safe}')">${nama}</span>`;
+}
+
+function buildChecklist() {
+  const panel = $('absentPanel');
+  const wrap = $('teacherChecklist');
+  wrap.innerHTML = '';
+  if (!allTeachers.length) {
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+
+  const hariSemasa = $('daySelect').value;
+
+  const frag = document.createDocumentFragment();
+  allTeachers.forEach(t => {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = absentSet.has(t.nama);
+    if (cb.checked) label.classList.add('absent-label');
+
+    cb.addEventListener('change', () => {
+      if (cb.checked) {
+        absentSet.add(t.nama);
+        label.classList.add('absent-label');
+      } else {
+        absentSet.delete(t.nama);
+        delete absentReasons[t.nama];
+        delete absentReasonManual[t.nama];
+        label.classList.remove('absent-label');
+      }
+      updateAbsentCount();
+      autoSusun();
+    });
+
+    label.appendChild(cb);
+    const w = countDailyPeriods(t, hariSemasa);
+    label.insertAdjacentHTML('beforeend', `${teacherLinkHtml(t.nama)}${teacherIcon(t)} ${wBadgeHtml(w)}`);
+    frag.appendChild(label);
+  });
+  wrap.appendChild(frag);
+  updateAbsentCount();
+}
+
+function updateAbsentCount() {
+  $('absentCount').textContent = absentSet.size;
+}
+
+$('btnClearAbsent').addEventListener('click', () => {
+  absentSet.clear();
+  absentReasons = Object.create(null);
+  absentReasonManual = Object.create(null);
+  buildChecklist();
+  autoSusun();
+  showStatus('Senarai guru tidak hadir dikosongkan.', true);
+});
+
+/* ===== AUTO SUSUN ===== */
+let _autoTimer = null;
+function scheduleAuto() {
+  if (_autoTimer) clearTimeout(_autoTimer);
+  _autoTimer = setTimeout(() => { _autoTimer = null; autoSusun(); }, 40);
+}
+
+function getReasonDisplay(nama) {
+  const p = absentReasons[nama] || reasonOptions[0] || 'Cuti';
+  if (p.toLowerCase() === 'lain-lain') {
+    const manual = absentReasonManual[nama];
+    return manual ? `Lain-lain: ${manual}` : 'Lain-lain';
+  }
+  return p;
+}
+
+function autoSusun() {
+  refreshDateDisplay();
+  reliefRows = [];
+  const hariSemasa = $('daySelect').value;
+
+  rebuildTeachers();
+
+  const reliefCount = Object.create(null);
+  const periods = (dayPeriods[hariSemasa] || []).slice().sort((a,b) => a.num - b.num);
+
+  const dailyW = new Map();
+  allTeachers.forEach(t => dailyW.set(t.nama, countDailyPeriods(t, hariSemasa)));
+
+  const teacherSubjectSet = new Map();
+  for (const t of allTeachers) {
+    if (t.counselor || t.extra) {
+      teacherSubjectSet.set(t.nama, null);
+      continue;
+    }
+    const set = new Set();
+    for (const val of Object.values(t.periods)) {
+      const sub = extractSubject(val);
+      if (sub) set.add(sub);
+    }
+    teacherSubjectSet.set(t.nama, set);
+  }
+
+  const priority = t => t.counselor ? 0 : (t.extra ? 1 : 2);
+
+  const absentTeachers = allTeachers.filter(t => absentSet.has(t.nama));
+  let guruNo = 0;
+
+  for (const guruAbsen of absentTeachers) {
+    const groupRows = [];
+
+    for (const p of periods) {
+      const key = `${hariSemasa}-${p.num}`;
+      const kelasSubjek = guruAbsen.periods[key];
+      if (!kelasSubjek) continue;
+      const subjekCode = extractSubject(kelasSubjek);
+      if (!subjekCode) continue;
+
+      const waktu = `W${p.num} (${p.time})`;
+      let dipilih = '';
+
+      const eligible = [];
+      for (const t of allTeachers) {
+        if (t.nama === guruAbsen.nama) continue;
+        if (absentSet.has(t.nama)) continue;
+        if ((reliefCount[t.nama] || 0) >= MAX_RELIEF) continue;
+        const cur = t.periods[key];
+        if (cur && extractSubject(cur) !== '') continue;
+        eligible.push(t);
+      }
+
+      if (eligible.length) {
+        let calon = eligible.filter(t => {
+          if (t.counselor || t.extra) return true;
+          const set = teacherSubjectSet.get(t.nama);
+          return set && set.has(subjekCode);
+        });
+        if (!calon.length) calon = eligible;
+
+        calon.sort((a, b) => {
+          const wa = dailyW.get(a.nama) ?? 0;
+          const wb = dailyW.get(b.nama) ?? 0;
+          if (wa !== wb) return wa - wb;
+          const pa = priority(a), pb = priority(b);
+          if (pa !== pb) return pa - pb;
+          return (reliefCount[a.nama] || 0) - (reliefCount[b.nama] || 0);
+        });
+        dipilih = calon[0].nama;
+      }
+
+      if (dipilih) {
+        reliefCount[dipilih] = (reliefCount[dipilih] || 0) + 1;
+      }
+
+      groupRows.push({
+        hari: hariSemasa, waktu, kelasSubjek, subjek: subjekCode,
+        guruTakHadir: guruAbsen.nama, guruRelief: dipilih,
+        sebab: getReasonDisplay(guruAbsen.nama),
+        periodNum: p.num,
+        periodTime: p.time,
+        kelasPenuh: kelasSubjek,
+        frozen: false,
+        rowspan: 1
+      });
+    }
+
+    const span = groupRows.length;
+    if (span > 0) {
+      guruNo++;
+      groupRows[0].rowspan = span;
+      groupRows[0].no = guruNo;
+      for (let i = 1; i < groupRows.length; i++) groupRows[i].no = null;
+      reliefRows.push(...groupRows);
+    }
+  }
+
+  renderTable();
+}
+
+/* ===== RENDER JADUAL DI SKRIN ===== */
+function renderTable() {
+  const tbody = document.querySelector('#reliefTable tbody');
+  const frag = document.createDocumentFragment();
+
+  if (!reliefRows.length) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="9" style="padding:20px;color:#64748b;">
+      Tiada kelas perlu relief untuk hari <b>${$('currentDayLabel').textContent}</b>.<br>
+      <small>${baseTeachers.length ? 'Tandakan guru Tidak Hadir untuk mula.' : 'Sila log masuk admin & upload fail jadual terlebih dahulu.'}</small></td>`;
+    frag.appendChild(tr);
+    tbody.innerHTML = '';
+    tbody.appendChild(frag);
+    $('countBadge').textContent = '0 rekod';
+    return;
+  }
+
+  let lastGuru = null;
+
+  reliefRows.forEach((r, i) => {
+    if (lastGuru !== null && r.guruTakHadir !== lastGuru) {
+      const gapTr = document.createElement('tr');
+      gapTr.className = 'gap-row';
+      gapTr.innerHTML = `<td colspan="9"></td>`;
+      frag.appendChild(gapTr);
+    }
+
+    const tr = document.createElement('tr');
+    if (!r.guruRelief) tr.classList.add('absent');
+
+    const isFirstOfGuru = r.guruTakHadir !== lastGuru;
+    lastGuru = r.guruTakHadir;
+
+    const noCellHtml = isFirstOfGuru
+      ? `<td rowspan="${r.rowspan || 1}">${r.no ?? ''}</td>`
+      : '';
+
+    let sebabCellHtml = '';
+    if (isFirstOfGuru) {
+      const rs = r.rowspan || 1;
+      const opts = reasonOptions.map(opt =>
+        `<option value="${opt}" ${opt === (absentReasons[r.guruTakHadir] || reasonOptions[0]) ? 'selected' : ''}>${opt}</option>`
+      ).join('');
+      const manualVal = absentReasonManual[r.guruTakHadir] || '';
+      const isManual = (absentReasons[r.guruTakHadir] || '').toLowerCase() === 'lain-lain';
+      let inner = `<select onchange="changeReason('${r.guruTakHadir}', this.value)">${opts}</select>`;
+      if (isManual) {
+        inner += `<input type="text" class="reason-manual" placeholder="Taip sebab..." 
+          value="${manualVal.replace(/"/g, '&quot;')}"
+          onchange="changeManualReason('${r.guruTakHadir}', this.value)" />`;
+      }
+      sebabCellHtml = `<td rowspan="${rs}">${inner}</td>`;
+    }
+
+    const guruTakHadirHtml = teacherLinkHtml(r.guruTakHadir);
+    const guruReliefHtml = r.guruRelief
+      ? teacherLinkHtml(r.guruRelief)
+      : '<i style="color:#dc2626;">—</i>';
+
+    tr.innerHTML = `
+      ${noCellHtml}
+      <td>${r.hari}</td>
+      <td>${r.waktu}</td>
+      <td>${r.kelasSubjek}</td>
+      <td><span class="tag">${r.subjek}</span></td>
+      <td>${guruTakHadirHtml}</td>
+      <td class="relief-cell">${guruReliefHtml}</td>
+      <td><button class="btn-warn" onclick="editRow(${i})">✏️ Edit</button></td>
+      ${sebabCellHtml}
+    `;
+    frag.appendChild(tr);
+  });
+
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+  $('countBadge').textContent = reliefRows.length + ' rekod';
+}
+
+/* ===== EDIT GURU RELIEF ===== */
+window.editRow = function(index) {
+  const r = reliefRows[index];
+  const tr = document.querySelectorAll('#reliefTable tbody tr')[index];
+  if (!tr) return;
+  const cell = tr.querySelector('.relief-cell');
+  const hariSemasa = $('daySelect').value;
+  const options = allTeachers
+    .filter(t => !absentSet.has(t.nama))
+    .map(t => {
+      const w = countDailyPeriods(t, hariSemasa);
+      return `<option value="${t.nama}" ${t.nama === r.guruRelief ? 'selected' : ''}>${t.nama}${teacherIcon(t)} (${w}w)</option>`;
+    })
+    .join('');
+  cell.innerHTML = `
+    <select id="sel-${index}">${options}</select>
+    <button class="btn-success" style="margin-top:4px;width:100%;padding:4px;"
+      onclick="saveEdit(${index})">💾</button>
+  `;
+};
+
+window.saveEdit = function(index) {
+  const sel = document.getElementById('sel-' + index);
+  if (!sel) return;
+  reliefRows[index].guruRelief = sel.value;
+  renderTable();
+  showStatus(`✅ Guru relief ditukar kepada ${sel.value} (Manual).`, true, 'info');
+};
+
+/* ===== EDIT SEBAB ===== */
+window.changeReason = function(nama, val) {
+  absentReasons[nama] = val;
+  if (val.toLowerCase() !== 'lain-lain') delete absentReasonManual[nama];
+  reliefRows.forEach(row => {
+    if (row.guruTakHadir === nama) {
+      row.sebab = getReasonDisplay(nama);
+    }
+  });
+  renderTable();
+  showStatus(`📝 Sebab tidak hadir untuk ${nama} ditukar kepada "${val}".`, true, 'info');
+};
+
+window.changeManualReason = function(nama, val) {
+  absentReasonManual[nama] = cleanStr(val);
+  reliefRows.forEach(row => {
+    if (row.guruTakHadir === nama) {
+      row.sebab = getReasonDisplay(nama);
+    }
+  });
+};
+
+/* ===== MODAL JADUAL ASAL ===== */
+window.openTeacherModal = function(nama) {
+  const hariSemasa = $('daySelect').value;
+  const t = allTeachers.find(x => x.nama === nama);
+  if (!t) {
+    showStatus(`⚠️ Guru "${nama}" tidak dijumpai dalam senarai.`, false);
+    return;
+  }
+
+  $('modalTitle').textContent = `📅 Jadual Asal: ${nama} — ${hariSemasa}`;
+
+  const reliefInfoByPeriod = new Map();
+  reliefRows.forEach(r => {
+    if (r.guruRelief === nama && r.periodNum) {
+      reliefInfoByPeriod.set(r.periodNum, {
+        guruAbsen: r.guruTakHadir,
+        subjek: r.subjek,
+        kelas: r.kelasPenuh
+      });
+    }
+  });
+
+  const isAbsent = absentSet.has(nama);
+
+  if (t.counselor || t.extra) {
+    const reliefList = Array.from(reliefInfoByPeriod.entries())
+      .map(([pnum, info]) => `<li>W${pnum}: mengganti <b>${info.guruAbsen}</b> (${info.kelas})</li>`)
+      .join('');
+    $('modalBody').innerHTML = `
+      <div class="modal-meta">
+        <span class="badge" style="background:#e0e7ff;color:#3730a3;">${t.counselor ? '🧑‍🏫 Guru Kaunselor' : '➕ Guru Tambahan'}</span>
+        <span>Tiada jadual kelas tetap (boleh diberi relief).</span>
+        ${wBadgeHtml(0)}
+        ${isAbsent ? '<span class="badge" style="background:#fee2e2;color:#991b1b;">Ditanda Tidak Hadir</span>' : ''}
+      </div>
+      ${reliefList ? `<div class="hint"><b>🔄 Relief diberi:</b><ul>${reliefList}</ul></div>` : '<div class="hint">Tiada relief diberi pada hari ini.</div>'}
+    `;
+  } else {
+    const periods = (dayPeriods[hariSemasa] || []).slice().sort((a,b) => a.num - b.num);
+    if (!periods.length) {
+      $('modalBody').innerHTML = `<div class="hint">Tiada maklumat waktu untuk hari <b>${hariSemasa}</b>.</div>`;
+    } else {
+      let head = `<tr><th style="min-width:90px;">Waktu</th>`;
+      let body = `<tr><td style="font-weight:700;background:#f8fafc;">Jadual</td>`;
+      let countBusy = 0;
+      let countEmpty = 0;
+
+      periods.forEach(p => {
+        const val = t.periods[`${hariSemasa}-${p.num}`] || '';
+        const up = cleanStr(val).toUpperCase();
+        head += `<th>W${p.num}<br><small style="font-weight:400;">${p.time}</small></th>`;
+
+        let cellClass = 'empty-slot';
+        let cellHtml = 'Kosong';
+
+        if (up === 'X' || up.includes('TIDAK HADIR') || up === 'MC' || up === 'CUTI') {
+          cellClass = 'absent-slot';
+          cellHtml = val || 'Tidak Hadir';
+          countBusy++;
+        } else if (extractSubject(val)) {
+          cellClass = 'busy-slot';
+          cellHtml = val;
+          countBusy++;
+        } else if (reliefInfoByPeriod.has(p.num)) {
+          const info = reliefInfoByPeriod.get(p.num);
+          cellClass = 'relief-slot';
+          cellHtml = `🔄 Relief<br><span class="relief-info">Ganti: ${info.guruAbsen}<br>${info.kelas}</span>`;
+          countBusy++;
+        } else {
+          countEmpty++;
+        }
+        body += `<td class="${cellClass}">${cellHtml}</td>`;
+      });
+
+      head += `</tr>`;
+      body += `</tr>`;
+
+      $('modalBody').innerHTML = `
+        <div class="modal-meta">
+          <span>${formatTarikhPenuh(parseDateInput())} • ${formatTarikhHijri(parseDateInput())}</span>
+          <span class="badge">Waktu mengajar: ${countBusy}w</span>
+          <span class="badge" style="background:#e2e8f0;color:#475569;">Kosong: ${countEmpty}w</span>
+          ${wBadgeHtml(countBusy)}
+          ${isAbsent ? '<span class="badge" style="background:#fee2e2;color:#991b1b;">Ditanda Tidak Hadir</span>' : ''}
+        </div>
+        <table class="orig-table">
+          <thead>${head}</thead>
+          <tbody>${body}</tbody>
+        </table>
+        <div class="hint">
+          <span style="display:inline-block;width:12px;height:12px;background:#dbeafe;border:1px solid #93c5fd;vertical-align:middle;"></span> Waktu mengajar &nbsp;
+          <span style="display:inline-block;width:12px;height:12px;background:#f1f5f9;border:1px solid #cbd5e1;vertical-align:middle;"></span> Waktu kosong (layak relief) &nbsp;
+          <span style="display:inline-block;width:12px;height:12px;background:#fee2e2;border:1px solid #fca5a5;vertical-align:middle;"></span> Tidak hadir &nbsp;
+          <span style="display:inline-block;width:12px;height:12px;background:#fef3c7;border:2px solid #f59e0b;vertical-align:middle;"></span> Relief diberi
+        </div>
+      `;
+    }
+  }
+
+  $('teacherModal').classList.add('show');
+};
+
+window.closeTeacherModal = function() {
+  $('teacherModal').classList.remove('show');
+};
+
+$('teacherModal').addEventListener('click', e => {
+  if (e.target === $('teacherModal')) closeTeacherModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeTeacherModal();
+});
+
+/* ===== BUTANG UTAMA ===== */
+$('daySelect').addEventListener('change', () => {
+  refreshDateDisplay();
+  buildChecklist();
+  if (allTeachers.length) autoSusun();
+});
+
+$('btnRefresh').addEventListener('click', () => {
+  if (!allTeachers.length) { showStatus('⚠️ Sila import fail Excel dahulu (admin).', false); return; }
+  buildChecklist();
+  autoSusun();
+  showStatus(`🔄 Cadangan dikira semula untuk ${$('currentDayLabel').textContent} (had relief ${MAX_RELIEF}w, keutamaan waktu harian paling sedikit).`, true, 'ok');
+});
+
+$('btnProses').addEventListener('click', () => {
+  if (!allTeachers.length) { showStatus('⚠️ Sila import fail Excel dahulu (admin).', false); return; }
+  buildChecklist();
+  autoSusun();
+  showStatus('⚙️ Selesai diproses untuk ' + $('currentDayLabel').textContent + '.', true);
+});
+
+/* ===== JANA KANDUNGAN CETAKAN PDF PENUH (TANPA LAJUR EDIT) ===== */
+function buildPrintAreaHtml() {
+  const d = parseDateInput();
+  const tarikhTajuk = d
+    ? `${formatTarikhPenuh(d)} • ${formatTarikhHijri(d)}`
+    : $('daySelect').value;
+
+  let html = `<h2>Senarai Cadangan Guru Relief (${tarikhTajuk})</h2>`;
+  html += `<div class="print-meta">
+    <span><b>Sekolah:</b> SMK Tengku Abdullah, Pekan Pahang</span>
+    <span><b>Jumlah Rekod:</b> ${reliefRows.length}</span>
+  </div>`;
+
+  html += `<table>
+    <thead>
+      <tr>
+        <th style="width:4%;">No</th>
+        <th style="width:8%;">Hari</th>
+        <th style="width:15%;">Waktu</th>
+        <th style="width:15%;">Kelas/Subjek</th>
+        <th style="width:7%;">Kod</th>
+        <th style="width:21%;">Guru Tak Hadir</th>
+        <th style="width:19%;">Guru Relief</th>
+        <th style="width:11%;">Sebab Tidak Hadir</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  if (!reliefRows.length) {
+    html += `<tr><td colspan="8" style="padding:18px;color:#64748b;">Tiada kelas perlu relief untuk hari ini.</td></tr>`;
+  } else {
+    let lastGuru = null;
+    reliefRows.forEach(r => {
+      if (lastGuru !== null && r.guruTakHadir !== lastGuru) {
+        html += `<tr class="gap-row"><td colspan="8"></td></tr>`;
+      }
+      const isFirstOfGuru = r.guruTakHadir !== lastGuru;
+      lastGuru = r.guruTakHadir;
+
+      html += `<tr>`;
+      if (isFirstOfGuru) {
+        html += `<td rowspan="${r.rowspan || 1}" style="font-weight:700;">${r.no ?? ''}</td>`;
+      }
+      html += `
+        <td>${r.hari}</td>
+        <td>${r.waktu}</td>
+        <td>${r.kelasSubjek}</td>
+        <td><span class="tag">${r.subjek}</span></td>
+        <td style="font-weight:700;color:#1e3a8a;">${r.guruTakHadir}</td>
+        <td style="font-weight:700;color:#166534;">${r.guruRelief || '—'}</td>
+      `;
+      if (isFirstOfGuru) {
+        html += `<td rowspan="${r.rowspan || 1}">${r.sebab || 'Cuti'}</td>`;
+      }
+      html += `</tr>`;
+    });
+  }
+
+  html += `</tbody></table>`;
+  return html;
+}
+
+/* ===== EXPORT RELIEF → CETAK / PDF PENUH ===== */
+$('btnExport').addEventListener('click', () => {
+  if (!reliefRows.length) { showStatus('⚠️ Tiada data untuk dieksport.', false); return; }
+
+  $('printArea').innerHTML = buildPrintAreaHtml();
+  showStatus('🖨️ Sediakan paparan cetakan PDF penuh (tanpa lajur Edit). Pilih "Save as PDF" dalam dialog cetakan.', true, 'info');
+
+  setTimeout(() => {
+    window.print();
+  }, 120);
+});
+
+/* ===== FORWARD / KONGSI ===== */
+function buildShareText() {
+  const d = parseDateInput();
+  const tarikhStr = d ? `${formatTarikhPenuh(d)} (${formatTarikhHijri(d)})` : $('daySelect').value;
+  let txt = `📚 *JADUAL RELIEF — SMK TENGKU ABDULLAH*\n`;
+  txt += `📅 ${tarikhStr}\n`;
+  txt += `==============================\n`;
+
+  if (!reliefRows.length) {
+    txt += `Tiada kelas perlu relief pada hari ini.\n`;
+    return txt;
+  }
+
+  let lastGuru = null;
+  reliefRows.forEach(r => {
+    if (r.guruTakHadir !== lastGuru) {
+      if (lastGuru !== null) txt += `------------------------------\n`;
+      txt += `👤 *${r.guruTakHadir}* (Sebab: ${r.sebab})\n`;
+      lastGuru = r.guruTakHadir;
+    }
+    txt += `   • ${r.waktu} | ${r.kelasSubjek} | Relief: ${r.guruRelief || '—'}\n`;
+  });
+
+  txt += `==============================\n`;
+  txt += `Dijana: ${new Date().toLocaleString('ms-MY')}\n`;
+  return txt;
+}
+
+$('btnShare').addEventListener('click', async () => {
+  const area = $('shareArea');
+  const txt = buildShareText();
+
+  if (area.style.display === 'block') {
+    area.style.display = 'none';
+    area.innerHTML = '';
+    return;
+  }
+
+  area.style.display = 'block';
+  area.innerHTML = `
+    <div style="margin-top:10px;font-weight:700;color:#0c4a6e;">📤 Ringkasan untuk Forward / Kongsi:</div>
+    <div class="share-box" id="shareTextBox">${txt.replace(/</g,'&lt;')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn-success" id="btnCopyShare">📋 Salin Teks</button>
+      <button class="btn-share" id="btnNativeShare">📱 Kongsi (Web Share)</button>
+      <button class="btn-primary" id="btnPrintRelief">🖨️ Cetak / PDF</button>
+      <button class="btn-gray" id="btnCloseShare">✖ Tutup</button>
+    </div>
+  `;
+
+  $('btnCopyShare').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(txt);
+      showStatus('📋 Teks relief berjaya disalin ke clipboard. Sedia untuk forward (WhatsApp/Telegram/Email).', true, 'ok');
+    } catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showStatus('📋 Teks relief disalin (fallback).', true, 'ok');
+    }
+  });
+
+  $('btnNativeShare').addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Jadual Relief SMK Tengku Abdullah',
+          text: txt
+        });
+        showStatus('📱 Dikongsi melalui Web Share.', true, 'ok');
+      } catch (err) {
+        if (err.name !== 'AbortError') showStatus('⚠️ Kongsi dibatalkan / tidak disokong.', false);
+      }
+    } else {
+      showStatus('⚠️ Web Share tidak disokong pada pelayar ini. Sila guna "Salin Teks".', false);
+    }
+  });
+
+  $('btnPrintRelief').addEventListener('click', () => {
+    $('printArea').innerHTML = buildPrintAreaHtml();
+    setTimeout(() => window.print(), 120);
+  });
+
+  $('btnCloseShare').addEventListener('click', () => {
+    area.style.display = 'none';
+    area.innerHTML = '';
+  });
+});
+
+/* ===== INIT ===== */
+initDate();
+loadSettingsFromStorage();
+applySettings();
+updateAdminUI();
+
+if (!loadDataFromStorage()) {
+  showStatus('ℹ️ Tiada fail jadual disimpan. Sila log masuk admin & upload fail JW INDUK.', true, 'info');
+}
+</script>
+</body>
+</html>
