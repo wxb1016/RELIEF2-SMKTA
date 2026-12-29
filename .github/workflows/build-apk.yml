@@ -25,6 +25,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Install Cordova
         run: npm install -g cordova
@@ -38,7 +40,6 @@ jobs:
       - name: Copy index.html into www
         run: |
           cp index.html app/www/index.html
-          # Buang fail contoh Cordova
           rm -f app/www/js/index.js app/www/css/index.css || true
 
       - name: Build debug APK
